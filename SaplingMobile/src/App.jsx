@@ -168,41 +168,30 @@ class App extends React.Component {
       var fileTransfer = new FileTransfer();
       await downloadServerList(fileTransfer, serverFile.nativeURL)
 
-            readFromFile(SERVERS_SAVE_PATH, (data) => {
-        // If errors while we're reading the JSON,
-        // then just assume it's empty.
+      readFromFile(SERVERS_SAVE_PATH, (data) => {
+        // If errors while we're reading the Json
+        // then just assume its empty
         try {
-          data = JSON.parse(data)
-          this.props.setPrimaryServers(data.primaryservers)
-          this.props.setBackupServers(data.backupservers)
-
-          console.log('[server-list] downloaded primaries:', data.primaryservers)
-          console.log('[server-list] downloaded backups:', data.backupservers)
+            data = JSON.parse(data)
+            this.props.setPrimaryServers(data.primaryservers)
+            this.props.setBackupServers(data.backupservers)
         } catch (err) {
-          console.warn(
-            '[server-list] parse failed; using coins.js defaults:',
-            err
-          )
-          const coin = 'pirate'
-          this.props.setPrimaryServers(coins[coin].primaryservers)
-          this.props.setBackupServers(coins[coin].backupservers)
+            const coin = 'pirate'
+            this.props.setPrimaryServers(coins[coin].primaryservers)
+            this.props.setBackupServers(coins[coin].backupservers)
         }
 
-        this.setState({ downloadComplete: true })
+        this.setState({downloadComplete: true})
       })
   }
 
   async checkServers(serverList) {
-      // Pick random starting spot so not every client picks the same servers.
+      //Pick random starting spot so not every client picks the same servers
       var startServer = Math.floor(Math.random() * serverList.length)
       var workingServer = startServer
-
-      // Check first section.
+      //Check first section
       while (workingServer < serverList.length && this.props.context.activeServer == null) {
-          console.log('[server-check] probing primary:', serverList[workingServer])
           let serverReady1 = await checkServer(serverList[workingServer])
-          console.log('[server-check] raw primary result:', serverReady1)
-
           serverReady1 = JSON.parse(serverReady1)
           serverReady1 = serverReady1.server_ready
           if (serverReady1 == true) {
@@ -212,13 +201,10 @@ class App extends React.Component {
           }
       }
 
-      // Check second section.
+      //check second section
       workingServer = 0
       while (workingServer < startServer && this.props.context.activeServer == null) {
-          console.log('[server-check] probing backup:', serverList[workingServer])
           var serverReady2 = await checkServer(serverList[workingServer])
-          console.log('[server-check] raw backup result:', serverReady2)
-
           serverReady2 = JSON.parse(serverReady2)
           serverReady2 = serverReady2.server_ready
           if (serverReady2 == true) {
@@ -228,7 +214,6 @@ class App extends React.Component {
           }
       }
   }
-
 
   async selectServer() {
     //Primary priority user defined servers -- not yet implemented
